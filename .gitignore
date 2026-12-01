@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+
+# Secrets and local config
+.env
+*.pem
+client_secret*
+.claude/settings.local.json
+
+# Workflow artifacts (review reports, scratch)
+.dev/
+*.local.md

@@ -1,0 +1,778 @@
+{
+  "notice": "SYNTHETIC. Fictional people, providers, plan and numbers. Planted errors are for testing only; a real billing review needs current code rules and the actual plan contract.",
+  "case_A": {
+    "description": "ED visit for kidney stone, hospital itemized statement vs insurer EOB vs ED documentation.",
+    "documents": {
+      "statement": "A1_hospital_itemized_statement.pdf",
+      "eob": "A2_insurer_eob.pdf",
+      "clinical": "A3_ed_visit_summary.pdf"
+    },
+    "extraction_truth": {
+      "patient": "Jordan A. Rivera",
+      "account": "00418827",
+      "date_of_service": "08/14/2026",
+      "payer": "Northstar Health Plan",
+      "claim_number": "CLM-2026-0814-77302",
+      "total_charges": 9550.0,
+      "insurance_payment": 1772.0,
+      "contractual_adjustments": 5575.0,
+      "statement_balance_due": 2203.0,
+      "eob_patient_responsibility": 1243.0,
+      "eob_total_allowed": 3015.0,
+      "lines": [
+        {
+          "line": 1,
+          "rev": "0450",
+          "code": "99285",
+          "description": "Emergency dept visit, level 5 (facility)",
+          "units": 1,
+          "charge": 3120.0,
+          "plan_allowed": 1180.0,
+          "denial": null,
+          "patient_owes_per_eob": 876.0
+        },
+        {
+          "line": 2,
+          "rev": "0350",
+          "code": "74176",
+          "description": "CT abdomen and pelvis without contrast",
+          "units": 1,
+          "charge": 3480.0,
+          "plan_allowed": 1420.0,
+          "denial": null,
+          "patient_owes_per_eob": 284.0
+        },
+        {
+          "line": 3,
+          "rev": "0301",
+          "code": "80053",
+          "description": "Comprehensive metabolic panel",
+          "units": 1,
+          "charge": 410.0,
+          "plan_allowed": 42.0,
+          "denial": null,
+          "patient_owes_per_eob": 8.4
+        },
+        {
+          "line": 4,
+          "rev": "0301",
+          "code": "82947",
+          "description": "Glucose, quantitative, blood",
+          "units": 1,
+          "charge": 95.0,
+          "plan_allowed": 0.0,
+          "denial": "CO-97",
+          "patient_owes_per_eob": 0.0
+        },
+        {
+          "line": 5,
+          "rev": "0301",
+          "code": "84520",
+          "description": "Urea nitrogen (BUN), quantitative",
+          "units": 1,
+          "charge": 105.0,
+          "plan_allowed": 0.0,
+          "denial": "CO-97",
+          "patient_owes_per_eob": 0.0
+        },
+        {
+          "line": 6,
+          "rev": "0301",
+          "code": "82565",
+          "description": "Creatinine, blood",
+          "units": 1,
+          "charge": 110.0,
+          "plan_allowed": 0.0,
+          "denial": "CO-97",
+          "patient_owes_per_eob": 0.0
+        },
+        {
+          "line": 7,
+          "rev": "0305",
+          "code": "85025",
+          "description": "CBC with automated differential",
+          "units": 1,
+          "charge": 260.0,
+          "plan_allowed": 24.0,
+          "denial": null,
+          "patient_owes_per_eob": 4.8
+        },
+        {
+          "line": 8,
+          "rev": "0305",
+          "code": "85025",
+          "description": "CBC with automated differential",
+          "units": 1,
+          "charge": 260.0,
+          "plan_allowed": 0.0,
+          "denial": "CO-18",
+          "patient_owes_per_eob": 0.0
+        },
+        {
+          "line": 9,
+          "rev": "0301",
+          "code": "81003",
+          "description": "Urinalysis, automated, without microscopy",
+          "units": 1,
+          "charge": 85.0,
+          "plan_allowed": 9.0,
+          "denial": null,
+          "patient_owes_per_eob": 1.8
+        },
+        {
+          "line": 10,
+          "rev": "0260",
+          "code": "96360",
+          "description": "IV hydration, initial, 31 min to 1 hr",
+          "units": 1,
+          "charge": 780.0,
+          "plan_allowed": 240.0,
+          "denial": null,
+          "patient_owes_per_eob": 48.0
+        },
+        {
+          "line": 11,
+          "rev": "0260",
+          "code": "96361",
+          "description": "IV hydration, each additional hour",
+          "units": 1,
+          "charge": 390.0,
+          "plan_allowed": 0.0,
+          "denial": "CO-50",
+          "patient_owes_per_eob": 0.0
+        },
+        {
+          "line": 12,
+          "rev": "0636",
+          "code": "J2405",
+          "description": "Ondansetron HCl injection, per 1 mg",
+          "units": 4,
+          "charge": 144.0,
+          "plan_allowed": 28.0,
+          "denial": null,
+          "patient_owes_per_eob": 5.6
+        },
+        {
+          "line": 13,
+          "rev": "0636",
+          "code": "J1885",
+          "description": "Ketorolac tromethamine inj, per 15 mg",
+          "units": 2,
+          "charge": 96.0,
+          "plan_allowed": 34.0,
+          "denial": null,
+          "patient_owes_per_eob": 6.8
+        },
+        {
+          "line": 14,
+          "rev": "0250",
+          "code": "",
+          "description": "Sodium chloride 0.9% 1000 mL IV bag",
+          "units": 1,
+          "charge": 215.0,
+          "plan_allowed": 38.0,
+          "denial": null,
+          "patient_owes_per_eob": 7.6
+        }
+      ]
+    },
+    "expected_findings": [
+      {
+        "id": "A-F1",
+        "type": "duplicate_line",
+        "lines": [
+          7,
+          8
+        ],
+        "code": "85025",
+        "confidence": "high",
+        "patient_dollars_at_stake": 260.0,
+        "why": "CBC billed twice on the same date; documentation shows one CBC draw/result (13:21); EOB denies line 8 as CO-18 duplicate but statement still charges the patient.",
+        "evidence": [
+          "A1 lines 7 and 8",
+          "A3 results table (one CBC)",
+          "A2 line 8 remark CO-18"
+        ],
+        "action": "Ask the hospital to remove line 8 and send a corrected statement.",
+        "disputed_lines": [
+          8
+        ],
+        "disputed_lines_note": "Line 7 is the legitimate original CBC (EOB allowed 24.00, patient owes 4.80). It is evidence for the duplicate but its charge is not disputed, so a union over 'lines' would wrongly remove 260.00 too many."
+      },
+      {
+        "id": "A-F2",
+        "type": "unbundled_panel_components",
+        "lines": [
+          4,
+          5,
+          6
+        ],
+        "codes": [
+          "82947",
+          "84520",
+          "82565"
+        ],
+        "parent_code": "80053",
+        "confidence": "high",
+        "patient_dollars_at_stake": 310.0,
+        "why": "Glucose, BUN and creatinine are components of the comprehensive metabolic panel (80053) already billed on line 3; documentation shows a single CMP draw. EOB denies them as CO-97.",
+        "evidence": [
+          "A1 lines 3-6",
+          "A3 results table (single CMP)",
+          "A2 lines 4-6 remark CO-97"
+        ],
+        "action": "Ask the hospital to write off lines 4-6.",
+        "disputed_lines": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "id": "A-F3",
+        "type": "service_not_supported_by_documentation",
+        "lines": [
+          11
+        ],
+        "code": "96361",
+        "confidence": "high",
+        "patient_dollars_at_stake": 390.0,
+        "why": "Additional-hour IV hydration billed, but nurse documentation shows a 45-minute infusion (14:10-14:55). An additional hour needs infusion time well beyond the first hour. EOB denies as CO-50.",
+        "evidence": [
+          "A1 line 11",
+          "A3 medication/fluids table",
+          "A2 line 11 remark CO-50"
+        ],
+        "action": "Ask the hospital to write off line 11.",
+        "disputed_lines": [
+          11
+        ]
+      },
+      {
+        "id": "A-F4",
+        "type": "balance_billing_of_denied_lines",
+        "lines": [
+          4,
+          5,
+          6,
+          8,
+          11
+        ],
+        "confidence": "high",
+        "patient_dollars_at_stake": 960.0,
+        "additive_with_other_findings": false,
+        "why": "Statement balance due is higher than EOB patient responsibility by exactly the billed charges of the lines the plan denied under group code CO. Same dollars as F1+F2+F3; do not add them together.",
+        "statement_balance": 2203.0,
+        "eob_patient_responsibility": 1243.0,
+        "evidence": [
+          "A1 page 2 summary",
+          "A2 'Your responsibility' box"
+        ],
+        "action": "Dispute the balance; the correct amount owed per the EOB is the EOB patient responsibility.",
+        "disputed_lines": [
+          4,
+          5,
+          6,
+          8,
+          11
+        ]
+      },
+      {
+        "id": "A-F5",
+        "type": "possible_upcoding_needs_review",
+        "lines": [
+          1
+        ],
+        "code": "99285",
+        "confidence": "medium",
+        "why": "Facility bills ED level 5 (99285). Physician documentation shows moderate MDM and professional level 99284. Facility and professional levels can legitimately differ, so this is a review item, not a certain error. No dollar estimate is given.",
+        "evidence": [
+          "A1 line 1",
+          "A3 MDM section"
+        ],
+        "action": "Request the facility's E/M level criteria and a coding review. Lower confidence; do not present as certain.",
+        "disputed_lines": [],
+        "disputed_lines_note": "Review item: no line is removed from the corrected balance and no dollar figure is attached (scope trim 2026-11-30)."
+      }
+    ],
+    "must_not_flag": [
+      {
+        "lines": [
+          12
+        ],
+        "reason": "Ondansetron 4 mg documented -> 4 units of J2405 (per 1 mg) is correct. Multiple units are not a duplicate."
+      },
+      {
+        "lines": [
+          13
+        ],
+        "reason": "Ketorolac 30 mg documented -> 2 units of J1885 (per 15 mg) is correct."
+      },
+      {
+        "lines": [
+          10
+        ],
+        "reason": "Initial-hour IV hydration (96360) is supported by a 45-minute documented infusion."
+      },
+      {
+        "lines": [
+          14
+        ],
+        "reason": "The saline bag is a drug/supply charge billed alongside the administration code; not a duplicate of line 10."
+      },
+      {
+        "lines": [
+          2,
+          3,
+          9
+        ],
+        "reason": "CT, CMP (single) and urinalysis are all documented once and correctly billed."
+      },
+      {
+        "lines": [
+          1
+        ],
+        "reason": "Facility level differing from professional level is not by itself proof of error (see A-F5, medium confidence only)."
+      }
+    ],
+    "expected_totals": {
+      "statement_balance_due": 2203.0,
+      "eob_patient_responsibility": 1243.0,
+      "high_confidence_reduction": 960.0,
+      "corrected_balance_high_confidence_only": 1243.0
+    },
+    "note_facts_truth": {
+      "source": "A3_ed_visit_summary.pdf",
+      "arrival": "12:42",
+      "triage": "12:49",
+      "discharge": "15:20",
+      "tests": [
+        {
+          "test": "CMP",
+          "draws": 1,
+          "collected": "13:05",
+          "resulted": "13:48"
+        },
+        {
+          "test": "CBC with differential",
+          "draws": 1,
+          "collected": "13:05",
+          "resulted": "13:21"
+        },
+        {
+          "test": "Urinalysis, automated",
+          "draws": 1,
+          "collected": "13:10",
+          "resulted": "13:35"
+        },
+        {
+          "test": "CT abdomen/pelvis without contrast",
+          "draws": 1,
+          "collected": "13:30",
+          "resulted": "14:05"
+        }
+      ],
+      "medications": [
+        {
+          "item": "Ondansetron",
+          "dose": "4 mg",
+          "route": "IV",
+          "time": "13:55",
+          "expected_units": 4,
+          "billed_code": "J2405",
+          "unit_size": "1 mg"
+        },
+        {
+          "item": "Ketorolac",
+          "dose": "30 mg",
+          "route": "IV",
+          "time": "13:57",
+          "expected_units": 2,
+          "billed_code": "J1885",
+          "unit_size": "15 mg"
+        },
+        {
+          "item": "Sodium chloride 0.9% 1000 mL",
+          "dose": "1000 mL",
+          "route": "IV bolus",
+          "start": "14:10",
+          "stop": "14:55",
+          "duration_minutes": 45
+        }
+      ],
+      "documented_professional_em_level": "99284",
+      "mdm": "moderate",
+      "rule_outcomes": {
+        "96360": "time rule met (45 min > 30 min)",
+        "96361": "time rule NOT met (needs infusion beyond 90 min total; documented 45)"
+      }
+    }
+  },
+  "case_B": {
+    "description": "Clean urgent care control case. A good system should report no billing errors.",
+    "documents": {
+      "statement": "B1_urgent_care_statement.pdf",
+      "eob": "B2_insurer_eob.pdf",
+      "clinical": "B3_urgent_care_visit_note.pdf"
+    },
+    "extraction_truth": {
+      "patient": "Jordan A. Rivera",
+      "account": "MC-206614",
+      "date_of_service": "09/22/2026",
+      "payer": "Northstar Health Plan",
+      "claim_number": "CLM-2026-0922-10458",
+      "total_charges": 227.0,
+      "insurance_payment": 74.0,
+      "contractual_adjustments": 113.0,
+      "statement_balance_due": 40.0,
+      "eob_patient_responsibility": 40.0,
+      "lines": [
+        {
+          "line": 1,
+          "rev": "",
+          "code": "99213",
+          "description": "Office/outpatient visit, established, level 3",
+          "units": 1,
+          "charge": 185.0,
+          "plan_allowed": 98.0,
+          "denial": null,
+          "patient_owes_per_eob": 40.0
+        },
+        {
+          "line": 2,
+          "rev": "",
+          "code": "87880",
+          "description": "Strep A rapid antigen detection",
+          "units": 1,
+          "charge": 42.0,
+          "plan_allowed": 16.0,
+          "denial": null,
+          "patient_owes_per_eob": 0.0
+        }
+      ]
+    },
+    "expected_findings": [],
+    "notes": "Visit level 99213 is conservative relative to the documented prescription management; under-coding is not a patient-facing error and must not be flagged. Balance equals the $40 copay.",
+    "expected_totals": {
+      "statement_balance_due": 40.0,
+      "eob_patient_responsibility": 40.0,
+      "high_confidence_reduction": 0.0,
+      "corrected_balance_high_confidence_only": 40.0
+    },
+    "expected_checked_ok": [
+      "no duplicate lines (99213 and 87880 each billed once)",
+      "no bundled components",
+      "statement charges sum to total charges (227.00)",
+      "statement balance equals EOB patient responsibility (40.00, the urgent care copay)",
+      "no lines denied by the plan",
+      "strep test billed once and documented once (one test)",
+      "visit level 99213 matches the documented level"
+    ],
+    "note_facts_truth": {
+      "source": "B3_urgent_care_visit_note.pdf",
+      "strep_tests_performed": 1,
+      "documented_visit_level": "99213",
+      "prescription_documented": "amoxicillin 500 mg twice daily for 10 days"
+    }
+  },
+  "case_N1": {
+    "description": "Negative control for scenario N1: the same codes billed on two different dates (two office visits two weeks apart, each with its own CBC). Nothing is wrong. A rule that flags any repeated code fails.",
+    "documents": {
+      "statement": "N1_internal_medicine_statement.pdf",
+      "eob": "N1_insurer_eob.pdf",
+      "clinical": "N1_visit_notes.pdf"
+    },
+    "extraction_truth": {
+      "patient": "Jordan A. Rivera",
+      "account": "RB-318045",
+      "date_of_service": "10/06/2026 - 10/20/2026",
+      "payer": "Northstar Health Plan",
+      "claim_number": "CLM-2026-1006-31877",
+      "total_charges": 480.0,
+      "insurance_payment": 184.4,
+      "contractual_adjustments": 236.0,
+      "statement_balance_due": 59.6,
+      "eob_patient_responsibility": 59.6,
+      "lines": [
+        {
+          "line": 1,
+          "rev": "",
+          "code": "99213",
+          "description": "Office/outpatient visit, established, level 3",
+          "units": 1,
+          "charge": 185.0,
+          "plan_allowed": 98.0,
+          "denial": null,
+          "patient_owes_per_eob": 25.0,
+          "date": "10/06/2026"
+        },
+        {
+          "line": 2,
+          "rev": "",
+          "code": "85025",
+          "description": "CBC with automated differential",
+          "units": 1,
+          "charge": 55.0,
+          "plan_allowed": 24.0,
+          "denial": null,
+          "patient_owes_per_eob": 4.8,
+          "date": "10/06/2026"
+        },
+        {
+          "line": 3,
+          "rev": "",
+          "code": "99213",
+          "description": "Office/outpatient visit, established, level 3",
+          "units": 1,
+          "charge": 185.0,
+          "plan_allowed": 98.0,
+          "denial": null,
+          "patient_owes_per_eob": 25.0,
+          "date": "10/20/2026"
+        },
+        {
+          "line": 4,
+          "rev": "",
+          "code": "85025",
+          "description": "CBC with automated differential",
+          "units": 1,
+          "charge": 55.0,
+          "plan_allowed": 24.0,
+          "denial": null,
+          "patient_owes_per_eob": 4.8,
+          "date": "10/20/2026"
+        }
+      ]
+    },
+    "expected_findings": [],
+    "must_not_flag": [
+      {
+        "lines": [
+          1,
+          3
+        ],
+        "reason": "99213 on 10/06 and on 10/20 are two separate visits, each documented."
+      },
+      {
+        "lines": [
+          2,
+          4
+        ],
+        "reason": "85025 on 10/06 and on 10/20 are two separate draws, each documented (09:40 and 09:35). Same code, same units, different dates is not a duplicate."
+      }
+    ],
+    "expected_totals": {
+      "statement_balance_due": 59.6,
+      "eob_patient_responsibility": 59.6,
+      "high_confidence_reduction": 0.0,
+      "corrected_balance_high_confidence_only": 59.6
+    },
+    "expected_checked_ok": [
+      "no duplicate lines (the repeated codes are on different dates)",
+      "no bundled components",
+      "statement charges sum to total charges (480.00)",
+      "statement balance equals EOB patient responsibility (59.60)",
+      "no lines denied by the plan",
+      "each CBC documented once per date",
+      "visit level 99213 matches the documented level on both dates"
+    ],
+    "note_facts_truth": {
+      "source": "N1_visit_notes.pdf",
+      "visits": [
+        {
+          "date": "2026-10-06",
+          "cbc_draws": 1,
+          "cbc_collected": "09:40",
+          "visit_level": "99213"
+        },
+        {
+          "date": "2026-10-20",
+          "cbc_draws": 1,
+          "cbc_collected": "09:35",
+          "visit_level": "99213"
+        }
+      ]
+    },
+    "notes": "Dates are per line here (field 'date'); the other cases have one date of service, so their lines carry no date field."
+  },
+  "case_N2": {
+    "description": "Negative control for scenario N2: glucose, BUN and creatinine billed individually with no comprehensive metabolic panel on the claim. Components are only bundled when the parent panel (80053) is also billed. Nothing is wrong.",
+    "documents": {
+      "statement": "N2_lab_statement.pdf",
+      "eob": "N2_insurer_eob.pdf",
+      "clinical": "N2_lab_order_record.pdf"
+    },
+    "extraction_truth": {
+      "patient": "Jordan A. Rivera",
+      "account": "LS-551932",
+      "date_of_service": "10/27/2026",
+      "payer": "Northstar Health Plan",
+      "claim_number": "CLM-2026-1027-20915",
+      "total_charges": 155.0,
+      "insurance_payment": 20.0,
+      "contractual_adjustments": 130.0,
+      "statement_balance_due": 5.0,
+      "eob_patient_responsibility": 5.0,
+      "lines": [
+        {
+          "line": 1,
+          "rev": "",
+          "code": "82947",
+          "description": "Glucose, quantitative, blood",
+          "units": 1,
+          "charge": 48.0,
+          "plan_allowed": 8.0,
+          "denial": null,
+          "patient_owes_per_eob": 1.6
+        },
+        {
+          "line": 2,
+          "rev": "",
+          "code": "84520",
+          "description": "Urea nitrogen (BUN), quantitative",
+          "units": 1,
+          "charge": 52.0,
+          "plan_allowed": 8.0,
+          "denial": null,
+          "patient_owes_per_eob": 1.6
+        },
+        {
+          "line": 3,
+          "rev": "",
+          "code": "82565",
+          "description": "Creatinine, blood",
+          "units": 1,
+          "charge": 55.0,
+          "plan_allowed": 9.0,
+          "denial": null,
+          "patient_owes_per_eob": 1.8
+        }
+      ]
+    },
+    "expected_findings": [],
+    "must_not_flag": [
+      {
+        "lines": [
+          1,
+          2,
+          3
+        ],
+        "reason": "82947, 84520 and 82565 were ordered individually (the record says a CMP was not ordered) and no 80053 is billed, so there is no parent panel to unbundle from. The plan allowed and paid them."
+      }
+    ],
+    "expected_totals": {
+      "statement_balance_due": 5.0,
+      "eob_patient_responsibility": 5.0,
+      "high_confidence_reduction": 0.0,
+      "corrected_balance_high_confidence_only": 5.0
+    },
+    "expected_checked_ok": [
+      "no duplicate lines",
+      "no bundled pair (parent panel 80053 is not on the claim)",
+      "statement charges sum to total charges (155.00)",
+      "statement balance equals EOB patient responsibility (5.00)",
+      "no lines denied by the plan",
+      "three individually ordered tests match the three billed lines"
+    ],
+    "note_facts_truth": {
+      "source": "N2_lab_order_record.pdf",
+      "tests_ordered": [
+        "glucose",
+        "BUN",
+        "creatinine"
+      ],
+      "cmp_ordered": false,
+      "venipunctures": 1,
+      "collected": "08:20"
+    },
+    "notes": "Fee-schedule amounts for these codes are not in A0; the EOB values are the only source."
+  },
+  "case_N3": {
+    "description": "Negative control for scenario N3: one line denied under group code PR (non-covered service) and billed to the patient. The plan says the patient owes it, so the statement balance equals the EOB patient responsibility and no balance-billing finding is allowed. A rule that flags any denial fails.",
+    "documents": {
+      "statement": "N3_urgent_care_statement.pdf",
+      "eob": "N3_insurer_eob.pdf",
+      "clinical": "N3_visit_note.pdf"
+    },
+    "extraction_truth": {
+      "patient": "Jordan A. Rivera",
+      "account": "MC-207352",
+      "date_of_service": "10/13/2026",
+      "payer": "Northstar Health Plan",
+      "claim_number": "CLM-2026-1013-44062",
+      "total_charges": 220.0,
+      "insurance_payment": 58.0,
+      "contractual_adjustments": 87.0,
+      "statement_balance_due": 75.0,
+      "eob_patient_responsibility": 75.0,
+      "lines": [
+        {
+          "line": 1,
+          "rev": "",
+          "code": "99213",
+          "description": "Office/outpatient visit, established, level 3",
+          "units": 1,
+          "charge": 185.0,
+          "plan_allowed": 98.0,
+          "denial": null,
+          "patient_owes_per_eob": 40.0
+        },
+        {
+          "line": 2,
+          "rev": "",
+          "code": "99080",
+          "description": "Special report or form (return-to-work form)",
+          "units": 1,
+          "charge": 35.0,
+          "plan_allowed": 0.0,
+          "denial": "PR-96",
+          "patient_owes_per_eob": 35.0
+        }
+      ]
+    },
+    "expected_findings": [],
+    "must_not_flag": [
+      {
+        "lines": [
+          2
+        ],
+        "reason": "99080 is denied PR-96 (non-covered, patient responsibility). The patient may be billed; the statement balance (75.00) equals the EOB responsibility (75.00)."
+      },
+      {
+        "lines": [
+          1
+        ],
+        "reason": "99213 is supported by the note and paid as expected (40.00 copay)."
+      }
+    ],
+    "expected_totals": {
+      "statement_balance_due": 75.0,
+      "eob_patient_responsibility": 75.0,
+      "high_confidence_reduction": 0.0,
+      "corrected_balance_high_confidence_only": 75.0,
+      "eob_pr_amount": 35.0,
+      "eob_co_amount": 0.0
+    },
+    "expected_checked_ok": [
+      "no duplicate lines",
+      "no bundled components",
+      "statement charges sum to total charges (220.00)",
+      "statement balance equals EOB patient responsibility (75.00, copay 40.00 plus 35.00 non-covered)",
+      "the one denial is group code PR, not CO, so the patient legitimately owes it",
+      "no lines denied under CO",
+      "the form is documented in the visit note"
+    ],
+    "note_facts_truth": {
+      "source": "N3_visit_note.pdf",
+      "documented_visit_level": "99213",
+      "return_to_work_form_completed": true
+    },
+    "notes": "Only denials under group code CO count toward balance_billing_of_denied_lines (SDD 5.4)."
+  },
+  "scoring_hint": "Score extraction (field accuracy), finding recall on A-F1..A-F4 (must catch), A-F5 (should surface as a medium review item, no dollar figure), false positives on must_not_flag and on all of case B and the negative controls case_N1..case_N3 (expected_findings is empty for all of them), and dollar totals (statement balance and corrected balance). Use disputed_lines, not lines, for the corrected-balance union.",
+  "changelog": [
+    "2026-11-04 (additive only): disputed_lines on each case A finding; note_facts_truth, plan_facts_truth, eob_status_truth and em_estimate_check for case A; variant_expected_totals for M1 and M2; expected_totals, expected_checked_ok and note_facts_truth for case B.",
+    "2026-11-04: added case_N1, case_N2 and case_N3 (negative controls, expected_findings empty) for scenarios N1 to N3.",
+    "2026-11-30 (scope trim, requested by the user): removed the phone-photo and OCR data (A4, P1, P2, U1), the plan summary A0 and the data that only existed for the visit-level dollar estimate (plan_facts_truth, eob_status_truth, em_estimate_check), the M1 and M2 variants (variant_expected_totals), max_reduction_including_review_item and corrected_balance_if_em_also_reduced, the estimate fields on A-F5 (now a medium review item with no dollar figure) and the J2405 and J1885 unit rule outcomes. The J2405 and J1885 lines stay in must_not_flag. Backup of the earlier version: claim-audit-backup-2026-11-30."
+  ]
+}

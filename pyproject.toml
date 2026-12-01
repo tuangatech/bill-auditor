@@ -1,0 +1,21 @@
+# Tool configuration only. The project is not an installable package yet
+# (see docs/02, Appendix A for the planned layout).
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -m 'not integration'"
+markers = [
+    "integration: needs a deployed stack, AWS credentials or a model (excluded from the default run)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["data/tools"]   # one-off generators for test documents, run manually
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["helpers", "agent", "tools", "eval", "clients"]
