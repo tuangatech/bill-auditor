@@ -1,7 +1,7 @@
 name: ci
 
 # Offline checks only: no AWS credentials, no model calls, no deployment.
-# Deployment (deploy.yml, OIDC) is added on day 6 (docs/02, section 9).
+# There is no deploy workflow and no OIDC role: deployment runs from the laptop (docs/02, section 9).
 
 on:
   pull_request:
