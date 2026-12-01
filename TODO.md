@@ -8,7 +8,7 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 - Data: trimmed synthetic set (cases A, B, I1, N1 to N3, 9 scenarios). Do not edit `data/` or the key unless asked (CLAUDE.md rule 2). The trim itself was a ground-truth change you asked for; the earlier set is in `..\claim-audit-backup-2026-11-30`.
 - Code: none yet. `tests/` has data-integrity tests plus skipped placeholders for day 3 (extraction) and day 4 (rules).
 - Offline suite: `29 passed, 14 skipped`; `ruff` is clean.
-- Git repository on `main`, remote `github.com/tuangatech/bill-auditor` (private). CI ran green on PR #1 (lint, tests, ground-truth guard; the terraform job skips until `.tf` files exist). No Terraform files yet. Labels `ground-truth-change` and `docs` and branch protection are not set (protection needs GitHub Pro or a public repository).
+- Git repository on `main`, remote `github.com/tuangatech/bill-auditor` (public). CI ran green on PRs #1 and #2 (lint, tests, ground-truth guard; the terraform job skips until `.tf` files exist). No Terraform files yet. Branch protection is on: the ruleset `protect-main` requires a pull request and the `python` and `terraform` checks, and blocks force pushes and deletion.
 - Tools found on this machine (2026-11-16): Python 3.12.10, AWS CLI 2.36, Terraform 1.16, Git 2.55, Docker 29.6.
 - AWS CLI has credentials and default region `us-east-1`. Not yet confirmed: which account, and whether AgentCore and Haiku 5.5 are both available in that region.
 
@@ -31,9 +31,9 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 
 - [x] `git init`; `.gitignore` covers `.terraform/`, `*.tfstate*`, `.venv`, `__pycache__`, `.env` and key files.
 - [x] First commit (docs, data, tests, config). Commit messages and PR text: no "co-authored" or "by Claude" lines.
-- [x] Private GitHub repo created and pushed.
-- [ ] Labels: create `ground-truth-change` and `docs` (the default set has `bug`, `enhancement` and `documentation`).
-- [ ] Branch protection on `main` (CI must pass; squash merge). Blocked on the Free plan for a private repository: upgrade, make the repository public, or merge by hand after checking CI. Decide.
+- [x] GitHub repo created and pushed (made public on 2026-12-01; synthetic data only).
+- [x] Labels: `ground-truth-change` created; `bug`, `enhancement` and `documentation` are GitHub's defaults and are the ones we use.
+- [x] Branch protection on `main` (ruleset `protect-main`: PR required with 0 approvals, `python` and `terraform` checks required, no force push or deletion, bypass list empty). Merge by squash.
 - [x] `.github/workflows/ci.yml` ran green on PR #1. Still to see: terraform fmt/validate once `.tf` exists, and the guard failing on an unlabeled change to the key.
 
 ## 4. AWS account hygiene (day 1, needs your approval before any spend)
