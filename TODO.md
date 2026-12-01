@@ -1,4 +1,4 @@
-# TODO: what we need to start Claim-Audit
+# TODO: what we need to start Bill-Auditor
 
 Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and `docs/03.dev-workflow.md`.
 
@@ -15,7 +15,7 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 ## 1. Decisions to make before day 1
 
 - [ ] Read SDD section 16 (what was cut) and confirm it. Two things differ from the trim list I first proposed: the CI ground-truth guard stays (it is ten lines and protects the key), and the quote check on note facts stays in a reduced form (SDD 5.3).
-- [ ] Project name: `claim-audit` or `bill-auditor`. Decide before `git init` (docs mention the name about 20 times; folder and docs filenames would change).
+- [x] Project name: `bill-auditor` (renamed from `claim-audit` on 2026-11-30; folder, docs filenames and text updated).
 - [ ] The rule for disputed lines the EOB did not deny (patient share only, SDD 6.3). The answer key never exercises it; a unit test must.
 - [ ] Review items still open: Lambda 60 s timeout vs the Gateway target timeout (SDD open question 6), a local seam so the orchestrator can be tested offline, running model scenarios about 3 times to measure flakiness.
 
@@ -51,7 +51,7 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 Follow the loop: branch, plan, tests first, small chunks, review, docs, PR.
 
 - [ ] Flat Terraform in `terraform/` (SDD 9.4): `s3.tf` (data bucket, SSE-S3, lifecycle rules), `cognito.tf` (pool, resource server with scopes `audit/run` and `audit/letter`, two clients: A both scopes, B `audit/run` only), `budgets.tf` (Budgets, SNS). Local state.
-- [ ] All resources tagged `Project`, `Owner`, `DeleteAfter`; names prefixed `claim-audit-dev-` (or the new name).
+- [ ] All resources tagged `Project`, `Owner`, `DeleteAfter`; names prefixed `bill-auditor-dev-` (or the new name).
 - [ ] `terraform fmt -check` and `terraform validate` pass; `terraform plan` reviewed before any apply.
 - [ ] `/security-review` on IAM.
 - [ ] Done when `deploy` and `destroy` both work. Test `terraform destroy` on day 1, not on day 7.

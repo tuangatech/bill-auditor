@@ -1,10 +1,10 @@
-# Claim-Audit: project rules for Claude Code
+# Bill-Auditor: project rules for Claude Code
 
 Personal learning project (non-commercial). A service that audits a hospital bill against the insurer's EOB and visit documentation and returns findings, totals and an optional dispute letter. Runs on AWS (Bedrock AgentCore, Lambda, S3), deployed with Terraform. Learning goals: AgentCore, Strands Agents SDK, MCP. Text-layer PDFs only: no OCR, no Textract (scope trim 2026-11-30).
 
 Read before changing anything:
-- `docs/01.claim-audit-spec.md` what the service does
-- `docs/02.claim-audit-solution-design.md` how it is built (the canonical design; section 12 describes the test data; section 16 lists what was cut and why)
+- `docs/01.bill-auditor-spec.md` what the service does
+- `docs/02.bill-auditor-solution-design.md` how it is built (the canonical design; section 12 describes the test data; section 16 lists what was cut and why)
 - `docs/03.dev-workflow.md` how we work: the loop, definition of done, review points
 
 ## Hard rules
