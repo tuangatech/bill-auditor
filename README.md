@@ -21,4 +21,4 @@ python -m pytest
 python -m ruff check .
 ```
 
-Everything here runs offline. Nothing needs AWS until the day-2 spike.
+The checks above run offline. AWS is first needed on day 1 (Terraform for S3, Cognito and budget alerts), and only after you approve the spend.

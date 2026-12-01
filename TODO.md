@@ -4,11 +4,11 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 
 ## Where things stand
 
-- Docs: spec v0.5, SDD Draft 0.8 (section 16 lists every cut and why), dev workflow Draft 0.2. The scope trim is not reviewed by you yet (see "Decisions").
+- Docs: spec v0.5, SDD Draft 0.9 (section 16 lists every cut and why), dev workflow Draft 0.2. The scope trim is not reviewed by you yet (see "Decisions"). A consistency review on 2026-12-01 fixed the conflicts it found; the order of request checks is now in SDD 7.3.
 - Data: trimmed synthetic set (cases A, B, I1, N1 to N3, 9 scenarios). Do not edit `data/` or the key unless asked (CLAUDE.md rule 2). The trim itself was a ground-truth change you asked for; the earlier set is in `..\claim-audit-backup-2026-11-30`.
 - Code: none yet. `tests/` has data-integrity tests plus skipped placeholders for day 3 (extraction) and day 4 (rules).
 - Offline suite: `29 passed, 14 skipped`; `ruff` is clean.
-- Not a git repository yet. No GitHub repo. No Terraform files. `.github/workflows/ci.yml` exists but has never run.
+- Git repository on `main`, remote `github.com/tuangatech/bill-auditor` (private). CI ran green on PR #1 (lint, tests, ground-truth guard; the terraform job skips until `.tf` files exist). No Terraform files yet. Labels `ground-truth-change` and `docs` and branch protection are not set (protection needs GitHub Pro or a public repository).
 - Tools found on this machine (2026-11-16): Python 3.12.10, AWS CLI 2.36, Terraform 1.16, Git 2.55, Docker 29.6.
 - AWS CLI has credentials and default region `us-east-1`. Not yet confirmed: which account, and whether AgentCore and Haiku 5.5 are both available in that region.
 
@@ -29,12 +29,12 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 
 ## 3. Repository setup
 
-- [ ] `git init`, check `.gitignore` covers `.terraform/`, `*.tfstate*`, `.venv`, `__pycache__`, `.env`, and any file with AWS keys.
-- [ ] First commit (docs, data, tests, config). Commit messages and PR text: no "co-authored" or "by Claude" lines.
-- [ ] Create a private GitHub repo. Ask before pushing (outward-facing).
-- [ ] Labels: `bug`, `enhancement`, `docs`, `ground-truth-change`.
-- [ ] Branch protection on `main`; CI must pass; squash merge.
-- [ ] Check `.github/workflows/ci.yml` runs green on the first PR (lint, offline pytest, ground-truth guard, terraform fmt/validate once `.tf` exists).
+- [x] `git init`; `.gitignore` covers `.terraform/`, `*.tfstate*`, `.venv`, `__pycache__`, `.env` and key files.
+- [x] First commit (docs, data, tests, config). Commit messages and PR text: no "co-authored" or "by Claude" lines.
+- [x] Private GitHub repo created and pushed.
+- [ ] Labels: create `ground-truth-change` and `docs` (the default set has `bug`, `enhancement` and `documentation`).
+- [ ] Branch protection on `main` (CI must pass; squash merge). Blocked on the Free plan for a private repository: upgrade, make the repository public, or merge by hand after checking CI. Decide.
+- [x] `.github/workflows/ci.yml` ran green on PR #1. Still to see: terraform fmt/validate once `.tf` exists, and the guard failing on an unlabeled change to the key.
 
 ## 4. AWS account hygiene (day 1, needs your approval before any spend)
 
@@ -51,7 +51,7 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 Follow the loop: branch, plan, tests first, small chunks, review, docs, PR.
 
 - [ ] Flat Terraform in `terraform/` (SDD 9.4): `s3.tf` (data bucket, SSE-S3, lifecycle rules), `cognito.tf` (pool, resource server with scopes `audit/run` and `audit/letter`, two clients: A both scopes, B `audit/run` only), `budgets.tf` (Budgets, SNS). Local state.
-- [ ] All resources tagged `Project`, `Owner`, `DeleteAfter`; names prefixed `bill-auditor-dev-` (or the new name).
+- [ ] All resources tagged `Project`, `Owner`, `DeleteAfter`; names prefixed `bill-auditor-dev-`.
 - [ ] `terraform fmt -check` and `terraform validate` pass; `terraform plan` reviewed before any apply.
 - [ ] `/security-review` on IAM.
 - [ ] Done when `deploy` and `destroy` both work. Test `terraform destroy` on day 1, not on day 7.
