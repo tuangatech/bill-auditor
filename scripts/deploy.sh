@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Plan, show the plan, apply only after you type "yes".
+# Packaging of the agent and Lambda is added when that code exists (SDD 9.5).
+set -euo pipefail
+cd "$(dirname "$0")/../terraform"
+
+terraform init -input=false
+
+# The saved plan holds variable values in plain text: remove it however we exit.
+trap 'rm -f deploy.tfplan' EXIT
+terraform plan -out=deploy.tfplan
+
+read -r -p "Apply this plan? Type yes to continue: " answer
+if [ "$answer" != "yes" ]; then
+  echo "Not applied."
+  exit 1
+fi
+
+terraform apply deploy.tfplan
