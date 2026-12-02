@@ -4,7 +4,7 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 
 ## Where things stand
 
-- Docs: spec v0.5, SDD Draft 0.9 (section 16 lists every cut and why), dev workflow Draft 0.2. The scope trim is not reviewed by you yet (see "Decisions"). A consistency review on 2026-12-01 fixed the conflicts it found; the order of request checks is now in SDD 7.3.
+- Docs: spec v0.5, SDD Draft 0.10 (section 16 lists every cut and why), dev workflow Draft 0.2. The scope trim is not reviewed by you yet (see "Decisions"). A consistency review on 2026-12-01 fixed the conflicts it found; the order of request checks is now in SDD 7.3.
 - Data: trimmed synthetic set (cases A, B, I1, N1 to N3, 9 scenarios). Do not edit `data/` or the key unless asked (CLAUDE.md rule 2). The trim itself was a ground-truth change you asked for; the earlier set is in `..\claim-audit-backup-2026-11-30`.
 - Code: none yet. `tests/` has data-integrity tests plus skipped placeholders for day 3 (extraction) and day 4 (rules).
 - Offline suite: `29 passed, 14 skipped`; `ruff` is clean.
@@ -50,7 +50,7 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 
 Follow the loop: branch, plan, tests first, small chunks, review, docs, PR.
 
-- [ ] Flat Terraform in `terraform/` (SDD 9.4): `s3.tf` (data bucket, SSE-S3, lifecycle rules), `cognito.tf` (pool, resource server with scopes `audit/run` and `audit/letter`, two clients: A both scopes, B `audit/run` only), `budgets.tf` (Budgets, SNS). Local state.
+- [ ] Flat Terraform in `terraform/` (SDD 9.4): `s3.tf` (data bucket, SSE-S3, lifecycle rules) and `budgets.tf` (Budgets, SNS). Local state. No Cognito (cut on 2026-12-02, SDD section 16).
 - [ ] All resources tagged `Project`, `Owner`, `DeleteAfter`; names prefixed `bill-auditor-dev-`.
 - [ ] `terraform fmt -check` and `terraform validate` pass; `terraform plan` reviewed before any apply.
 - [ ] `/security-review` on IAM.
@@ -64,19 +64,18 @@ Answer these (SDD open questions 1 to 6):
 
 - [ ] Region that has AgentCore and Haiku 5.5 together?
 - [ ] Is direct code deployment (Python zip) available, or do we need an arm64 container?
-- [ ] Does the Runtime pass the `Authorization` header to the code?
-- [ ] Does the Gateway accept the forwarded caller token?
-- [ ] Does Cedar see the token's scope claim, or only `client_id`?
+- [ ] Can the orchestrator and the Strands MCP client send SigV4-signed requests to a Gateway with `AWS_IAM` auth?
+- [ ] What does an unsigned call to the deployed runtime return? (T1 expects 403.)
 - [ ] Exact Terraform arguments for the runtime resource, or which parts need `scripts/agentcore_extras.py`.
 - [ ] Gateway target timeout vs the Lambda 60 s limit.
 
-Fallbacks are in the SDD: letter scope enforced in code, Policy demonstrated on another rule.
+Fallbacks are in the SDD (section 15).
 
 ## 7. Days 3 to 7 (summary only; full plan in spec section 8)
 
-3 extraction tool with text-layer table rebuild. 4 deterministic rules in Lambda (tests first from the answer key). 5 orchestrator with fake model client, then the Strands note-reading step and `check_documentation`. 6 deploy Runtime and Gateway, `draft_letter`, Policy, both mock clients call it. 7 evaluation run, write-up, cost report, teardown.
+3 extraction tool with text-layer table rebuild. 4 deterministic rules in Lambda (tests first from the answer key). 5 orchestrator with fake model client, then the Strands note-reading step and `check_documentation`. 6 deploy Runtime and Gateway, `draft_letter`, the mock client calls it. 7 evaluation run, write-up, cost report, teardown.
 
-Cut order if time runs short: AgentCore Evaluations, Policy, the multi-agent exercise.
+Cut order if time runs short: AgentCore Evaluations, then the multi-agent exercise.
 
 ## Rules to keep in mind
 
