@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (gitignored) and fill in. Never commit real values.
+owner        = "your-name"
+delete_after = "YYYY-MM-DD"
+alert_email  = "you@example.com"

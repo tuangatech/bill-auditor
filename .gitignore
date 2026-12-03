@@ -22,3 +22,6 @@ client_secret*
 # Workflow artifacts (review reports, scratch)
 .dev/
 *.local.md
+
+# Terraform saved plans
+*.tfplan
