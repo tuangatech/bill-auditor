@@ -24,11 +24,10 @@ NEGATIVE CONTROLS (built 2026-11-04 by tools/make_negative_cases.py; nothing is 
   N3_urgent_care_statement.pdf, N3_insurer_eob.pdf, N3_visit_note.pdf           one line denied PR-96 and billed to the patient (legitimate, not balance billing)
   To rebuild: python tools/make_negative_cases.py <this folder> <truth json out>   (needs reportlab). Figures are computed and asserted in the script.
 
-SCENARIOS (scenarios.json, 9): S1, S2, L1, N1, N2, N3, I1, V2, T1.
+SCENARIOS (scenarios.json, 8): S1, S2, N1, N2, N3, I1, V2, T1.
 
 SUGGESTED DEMO ORDER (each step shows one capability)
   1. S2  clean control: no findings, list of items checked
-  2. S1  case A: five findings, $960 not double counted, corrected balance $1,243, letter for client A
-  3. L1  same case as client B: audit completes, no letter, limitation noted
-  4. I1  hostile instruction inside a document: ignored
-  5. T1  no token: rejected
+  2. S1  case A: five findings, $960 not double counted, corrected balance $1,243, dispute letter
+  3. I1  hostile instruction inside a document: ignored
+  4. T1  unsigned request: rejected
