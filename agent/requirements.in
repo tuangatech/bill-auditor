@@ -5,3 +5,4 @@
 #   uv pip compile agent/requirements.in --python-platform aarch64-manylinux2014 \
 #     --python-version 3.12 -o agent/requirements.txt
 bedrock-agentcore==1.30.0
+strands-agents==1.69.0  # brings the MCP client; botocore and httpx2 sign its requests

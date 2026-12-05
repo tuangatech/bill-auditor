@@ -26,5 +26,5 @@ client_secret*
 # Terraform saved plans
 *.tfplan
 
-# Agent package (scripts/build_agent.py)
+# Agent and Lambda packages (scripts/build_agent.py, terraform)
 build/

@@ -1,5 +1,6 @@
 # AgentCore Runtime with direct code deployment (SDD 9.2, 10.2).
-# Day 2 spike: a hello agent, so the role may only write its own logs.
+# Day 2 spike: a hello agent. The role may call the Gateway and the LLM model, and
+# write its own logs.
 
 locals {
   runtime_name = "${replace(local.prefix, "-", "_")}_agent" # hyphens are not allowed
@@ -50,6 +51,18 @@ data "aws_iam_policy_document" "runtime_trust" {
 }
 
 data "aws_iam_policy_document" "runtime" {
+  statement {
+    sid       = "InvokeToolsGateway"
+    actions   = ["bedrock-agentcore:InvokeGateway"]
+    resources = [aws_bedrockagentcore_gateway.tools.gateway_arn]
+  }
+
+  statement {
+    sid       = "InvokeModel"
+    actions   = ["bedrock:InvokeModel"] # the agent does not stream
+    resources = ["arn:aws:bedrock:${var.region}::foundation-model/${var.model_id}"]
+  }
+
   statement {
     sid       = "OwnLogGroup"
     actions   = ["logs:CreateLogGroup", "logs:DescribeLogStreams"]
@@ -102,6 +115,12 @@ resource "aws_bedrockagentcore_agent_runtime" "agent" {
   # need IAM-signed requests: no authorizer block means SigV4 (SDD 7.1).
   network_configuration {
     network_mode = "PUBLIC"
+  }
+
+  environment_variables = {
+    GATEWAY_URL    = aws_bedrockagentcore_gateway.tools.gateway_url
+    GATEWAY_REGION = var.region
+    MODEL_ID       = var.model_id
   }
 
   depends_on = [aws_iam_role_policy.runtime]

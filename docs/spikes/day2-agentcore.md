@@ -37,11 +37,22 @@ The LLM model was chosen on 2026-12-03 (design 5.5). Model names appear below be
 | Runtime and Gateway prices | Match spec section 7: $0.1276 per vCPU-hour and $0.0169 per GB-hour (arm), $0.005 per 1,000 Gateway calls | docs |
 | Evaluations prices | The pricing page showed figures that differ from spec section 7; check before using Evaluations | docs |
 | Bedrock price of Haiku 5.5 and 4.5 | Not verified. Anthropic list prices per million tokens: 5.5 $0.10 in and $0.50 out (prompts up to 100K), 4.5 $1 and $5 | docs |
+| Can the Strands MCP client call a Gateway with `AWS_IAM` auth? (2026-12-05) | **Yes**, with our own `httpx2.Auth` class over `botocore` SigV4 (`agent/gateway_client.py`), from the laptop and from the runtime. `mcp` 2.3.0 uses `httpx2`, not `httpx` | tested |
+| Why not `mcp-proxy-for-aws`? | It resolves to 80 packages against 50 without it (FastMCP among them), for signing alone. Its use was not tried | tested (resolution) |
+| Unsigned and unauthorized Gateway calls | Unsigned: HTTP 401, `Authentication error - Invalid credentials`. Signed with credentials lacking permission: HTTP 403, `Insufficient permissions` | tested |
+| Signed runtime call without permission | HTTP 403, `AccessDeniedException` | tested |
+| What does a client see? | One tool, `tools___hello` (`<target>___<tool>`). The Lambda gets the arguments as the event and that name in `context.client_context.custom["bedrockAgentCoreToolName"]` | tested |
+| Does a slow tool call fit? | Yes: 55 s through the Gateway, from the laptop and from the runtime | tested |
+| What happens when the tool raises? | The caller gets status `error` with only "An internal error occurred. Please retry later." Lambda logs the exception message and traceback | tested |
+| Strands agent with the LLM model and an MCP tool, in the runtime | Yes: called `tools___hello`, 531 tokens, about 7 s. Needs only `bedrock:InvokeModel` on the model (streaming off) | tested |
+| Terraform for the Gateway | `aws_bedrockagentcore_gateway` (`protocol_type` MCP, `authorizer_type` AWS_IAM) and `aws_bedrockagentcore_gateway_target` (`gateway_iam_role`, `mcp.lambda`, inline tool schema). 8 new resources, second plan clean. No Lambda resource policy needed in the same account | tested |
+| Package size with Strands | 31.7 MB (limit 250 MB); updating the runtime took about 4 minutes, and the upload from the laptop about as long | tested |
+| What is in the logs? | Runtime: completion lines and the `Invalid HTTP request received` warning, now seen once per call. Lambda: tool names and request reports. No model reply or tool result | tested |
 
 ## Still open
 
-- Can the orchestrator and the Strands MCP client send SigV4-signed requests to a Gateway with `AWS_IAM` auth?
-- Exact Terraform arguments for the gateway resources.
+- Teardown and a fresh deploy with the Gateway and Lambda in the stack.
+- Evaluations prices (above), before Evaluations is used.
 
 ## Sources
 
