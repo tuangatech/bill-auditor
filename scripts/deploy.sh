@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Plan, show the plan, apply only after you type "yes".
-# Packaging of the agent and Lambda is added when that code exists (SDD 9.5).
+# Packages the agent first (SDD 9.5); Lambda packaging is added with that code.
 set -euo pipefail
 cd "$(dirname "$0")/../terraform"
+
+python ../scripts/build_agent.py
 
 terraform init -input=false
 
