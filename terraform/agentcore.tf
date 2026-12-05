@@ -1,0 +1,123 @@
+# AgentCore Runtime with direct code deployment (SDD 9.2, 10.2).
+# Day 2 spike: a hello agent, so the role may only write its own logs.
+
+locals {
+  runtime_name = "${replace(local.prefix, "-", "_")}_agent" # hyphens are not allowed
+  agent_zip    = "${path.module}/../build/agent.zip"        # scripts/build_agent.py
+  # The hash is part of the object key, so new code gives the runtime a new version.
+  agent_zip_hash = try(filemd5(local.agent_zip), "not-built")
+  runtime_logs   = "arn:aws:logs:${var.region}:${local.account_id}:log-group:/aws/bedrock-agentcore/runtimes/${local.runtime_name}-*"
+}
+
+resource "aws_s3_object" "agent_code" {
+  bucket      = aws_s3_bucket.data.id
+  key         = "code/agent-${local.agent_zip_hash}.zip"
+  source      = local.agent_zip
+  source_hash = local.agent_zip_hash
+
+  lifecycle {
+    # Upload the new package and repoint the runtime before the old one is removed.
+    create_before_destroy = true
+
+    precondition {
+      condition     = fileexists(local.agent_zip)
+      error_message = "build/agent.zip is missing: run python scripts/build_agent.py first."
+    }
+  }
+}
+
+data "aws_iam_policy_document" "runtime_trust" {
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["bedrock-agentcore.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [local.account_id]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values   = ["arn:aws:bedrock-agentcore:${var.region}:${local.account_id}:*"]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "runtime" {
+  statement {
+    sid       = "OwnLogGroup"
+    actions   = ["logs:CreateLogGroup", "logs:DescribeLogStreams"]
+    resources = [local.runtime_logs]
+  }
+
+  statement {
+    sid       = "OwnLogStreams"
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${local.runtime_logs}:log-stream:*"]
+  }
+
+  statement {
+    sid       = "ListLogGroups"
+    actions   = ["logs:DescribeLogGroups"]
+    resources = ["arn:aws:logs:${var.region}:${local.account_id}:log-group:*"]
+  }
+}
+
+resource "aws_iam_role" "runtime" {
+  name               = "${local.prefix}-runtime"
+  assume_role_policy = data.aws_iam_policy_document.runtime_trust.json
+}
+
+resource "aws_iam_role_policy" "runtime" {
+  name   = "runtime"
+  role   = aws_iam_role.runtime.id
+  policy = data.aws_iam_policy_document.runtime.json
+}
+
+resource "aws_bedrockagentcore_agent_runtime" "agent" {
+  agent_runtime_name = local.runtime_name
+  role_arn           = aws_iam_role.runtime.arn
+
+  agent_runtime_artifact {
+    code_configuration {
+      entry_point = ["app.py"]
+      runtime     = "PYTHON_3_12"
+
+      code {
+        s3 {
+          bucket = aws_s3_object.agent_code.bucket
+          prefix = aws_s3_object.agent_code.key
+        }
+      }
+    }
+  }
+
+  # Public network mode: no VPC, so no NAT gateway (CLAUDE.md rule 9). Calls still
+  # need IAM-signed requests: no authorizer block means SigV4 (SDD 7.1).
+  network_configuration {
+    network_mode = "PUBLIC"
+  }
+
+  depends_on = [aws_iam_role_policy.runtime]
+}
+
+# AgentCore creates the runtime's log group itself, with no expiry and no tags, so
+# Terraform cannot create it. Set 7 days with the AWS CLI after the runtime is made.
+# scripts/teardown.sh deletes the group once the runtime is gone.
+resource "terraform_data" "runtime_logs" {
+  input = {
+    region = var.region
+    name   = "/aws/bedrock-agentcore/runtimes/${aws_bedrockagentcore_agent_runtime.agent.agent_runtime_id}-DEFAULT"
+  }
+  triggers_replace = aws_bedrockagentcore_agent_runtime.agent.agent_runtime_id
+
+  provisioner "local-exec" {
+    command = "aws logs put-retention-policy --region ${self.input.region} --log-group-name ${self.input.name} --retention-in-days 7"
+  }
+}

@@ -27,12 +27,12 @@ The checks above run offline and need no AWS account.
 
 ## Set up the AWS environment
 
-Today the stack is the base layer only: one S3 data bucket (encrypted, private, 7-day expiry), an SNS topic for email and a monthly cost budget with alerts at $10, $25 and $50. Use a personal account with synthetic data only.
+Today the stack is the base layer (one S3 data bucket that is encrypted, private and expires data after 7 days, an SNS topic for email and a monthly cost budget with alerts at $10, $25 and $50) plus a "hello" agent on AgentCore Runtime. Use a personal account with synthetic data only.
 
 ### 1. Prerequisites
 
-- Terraform 1.9 or later, AWS CLI v2 and a Bash shell (Git Bash works on Windows).
-- AWS credentials for an IAM identity, not the root user, that can manage S3, SNS and Budgets. Turn on MFA. Set them up with `aws configure` and check them with `aws sts get-caller-identity`.
+- Terraform 1.9 or later, AWS CLI v2, Python 3.12 with `pip`, and a Bash shell (Git Bash works on Windows).
+- AWS credentials for an IAM identity, not the root user, that can manage S3, SNS, Budgets, IAM roles, AgentCore and CloudWatch Logs. Turn on MFA. Set them up with `aws configure` and check them with `aws sts get-caller-identity`.
 
 ### 2. Local settings (once)
 
@@ -48,7 +48,7 @@ Set `owner`, `delete_after` and `alert_email` in that file. The region defaults 
 ./scripts/deploy.sh
 ```
 
-It runs `terraform init` and `plan`, shows what will change and applies only if you type `yes`. A first deploy adds 9 resources.
+It packages the agent into `build/agent.zip`, runs `terraform init` and `plan`, shows what will change and applies only if you type `yes`. A first deploy adds 14 resources and takes about 5 minutes, mostly creating the runtime.
 
 Then click the confirmation link that AWS emails to `alert_email`. No alert arrives until you do, and each new deploy after a teardown sends a new link.
 
@@ -58,7 +58,7 @@ Then click the confirmation link that AWS emails to `alert_email`. No alert arri
 ./scripts/teardown.sh
 ```
 
-It runs `terraform destroy` (type `yes` to confirm), then lists anything still tagged `Project=bill-auditor`. That list should be empty. It deletes the bucket with everything in it, and the budget alerts go away too.
+It runs `terraform destroy` (type `yes` to confirm), deletes the agent's log group (AgentCore creates it, so Terraform does not), then prints three leftover checks: runtime log groups, resources tagged `Project=bill-auditor` and IAM roles named `bill-auditor-dev-*`. All three should be empty. It deletes the bucket with everything in it, and the budget alerts go away too.
 
 ### Things to know
 

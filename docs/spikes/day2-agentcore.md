@@ -1,0 +1,55 @@
+# Day 2 spike: AgentCore
+
+Notes from the spike. Answers marked **tested** were observed in our account (`us-east-1`); **docs** means read in AWS or Anthropic documentation and not yet proven by us. Checked 2026-12-02 to 2026-12-05. To be folded into design section 15 when the spike ends.
+
+The LLM model was chosen on 2026-12-03 (design 5.5). Model names appear below because they record what was tested.
+
+## Findings so far
+
+| Question | Answer | How known |
+| --- | --- | --- |
+| Do the AgentCore control APIs answer in `us-east-1`? | Yes: listing agent runtimes and gateways works (none exist yet) | tested |
+| Can the account call Claude Haiku 5.5? | **No.** `Converse` on `us.anthropic.claude-haiku-5-5` returns `AccessDeniedException`, "not available for this account". Model availability shows authorization and entitlement fine, agreement `NOT_AVAILABLE`; one agreement offer is listed. Nothing was accepted | tested |
+| Would the `global.` profile or an IAM change fix it? (2026-12-03) | No. `global.anthropic.claude-haiku-5-5` is refused with the same error. IAM simulation allows the Bedrock and Marketplace actions, there is no permissions boundary or organization, and the same identity calls Haiku 4.5 | tested |
+| How is access granted, then? | AWS docs: some models need extra account-level access that a Marketplace subscription does not grant; if it is still refused, contact AWS Sales. Commercial regions no longer have a model access request page | docs |
+| Can it call Claude Haiku 4.5? | Yes, through `us.anthropic.claude-haiku-4-5-20251001-v1:0`, with `temperature` 0 accepted | tested |
+| Can it call GLM 4.7 Flash (`zai.glm-4.7-flash`)? (2026-12-03) | Yes through `Converse` in `us-east-1`: a plain reply and a tool call both worked, with `temperature` 0. | tested |
+| Does the LLM model take a forced tool choice? (2026-12-03) | Yes: `any` and a named tool, 3 of 3 runs each, with correct values and quotes | tested |
+| Native structured output (`outputConfig`, JSON schema)? | Yes, 3 of 3 correct, using about a third of the tokens of the forced-tool calls | tested |
+| Strands agent with a tool and `structured_output_model`? | Yes, 3 of 3 correct (strands-agents 1.69.0); two or three model cycles, about 1,100 to 1,800 tokens. The tool was a local function, not MCP | tested |
+| Any oddity? | Strands warned twice that a reply said `end_turn` while holding a tool call, and corrected it. Our own `Converse` code should look for tool-use blocks, not only the stop reason | tested |
+| GLM 4.7 Flash price and limits | $0.07 in and $0.40 out per million tokens (US East, Standard); 203K context; structured outputs listed; in-region only, no inference profiles; end of life 2027-03-30 (model card says Legacy, the API says `ACTIVE`) | docs |
+| Does Haiku 5.5 accept `temperature`? | No: non-default `temperature`, `top_p` and `top_k` are rejected. Design section 4 asks for low temperature, so it must change if 5.5 is used | docs (not testable without access) |
+| Direct code deployment (zip) | Available; package limit 250 MB. Python version and arm64 packaging confirmed in the next two rows | docs |
+| Can the zip be built on Windows without Docker? | Yes: `pip` fetches Linux arm64 wheels (`scripts/build_agent.py`); 22 MB; both native libraries are arm64; the same inputs give the same bytes. `PYTHON_3_12` is an accepted runtime and Terraform has a `code_configuration` block. | tested |
+| Zip upload or arm64 container? | **Zip.** The runtime reached `READY` and answered, reporting Python 3.12.15 on `aarch64`. No Docker or ECR needed. Creating it took about 4 minutes; later calls in the same session took 0.1 s, the first 2.1 s | tested |
+| Does the runtime role need to read the code zip from S3? | No: it has no S3 permission and the deploy worked. Logging permissions on its own log group were enough to run and write logs | tested |
+| Terraform for the runtime | `aws_bedrockagentcore_agent_runtime` with `code_configuration` (provider 6.74.0). No endpoint resource needed for the `DEFAULT` endpoint, and no authorizer block gives IAM auth | tested |
+| Who creates the runtime's log group? | AgentCore does, with no expiry, so a Terraform log group resource fails with "already exists". It appeared 1 s after the runtime was created, long before `READY`. `terraform_data` sets 7 days with the AWS CLI; `scripts/teardown.sh` deletes the group | tested |
+| Does teardown and a fresh deploy work with the runtime? (2026-12-05) | Yes: 14 resources destroyed with no log group, tagged resource or role left, then 14 created and a second plan showed no changes. Deleting the runtime took about 3 minutes, creating it about 4. On the new runtime a signed call gave 200, an unsigned call 403, and log retention was 7 days | tested |
+| Does the tag search find IAM roles? | No: the deployed, tagged runtime role was not listed by `resourcegroupstaggingapi get-resources`, so teardown also looks for roles by name | tested |
+| Signed and unsigned call to the runtime | Signed: HTTP 200. Unsigned: HTTP 403, `Missing Authentication Token` | tested |
+| Session lifetime defaults | Idle timeout 900 s, maximum 28,800 s. Memory is billed while a session lives | tested (values), docs (billing) |
+| Any oddity? | One `Invalid HTTP request received` warning in the runtime log; cause unknown, both calls succeeded | tested |
+| Gateway invocation timeout | 15 minutes, adjustable; the 60 second Lambda fits | docs |
+| Runtime synchronous request | 15 minutes, 100 MB payload | docs |
+| Gateway tool payload | 6 MB | docs |
+| Runtime and Gateway prices | Match spec section 7: $0.1276 per vCPU-hour and $0.0169 per GB-hour (arm), $0.005 per 1,000 Gateway calls | docs |
+| Evaluations prices | The pricing page showed figures that differ from spec section 7; check before using Evaluations | docs |
+| Bedrock price of Haiku 5.5 and 4.5 | Not verified. Anthropic list prices per million tokens: 5.5 $0.10 in and $0.50 out (prompts up to 100K), 4.5 $1 and $5 | docs |
+
+## Still open
+
+- Can the orchestrator and the Strands MCP client send SigV4-signed requests to a Gateway with `AWS_IAM` auth?
+- Exact Terraform arguments for the gateway resources.
+
+## Sources
+
+- [Claude Haiku 5.5 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html)
+- [Claude in Amazon Bedrock: access](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock)
+- [AgentCore direct code deployment](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-code-deploy.html)
+- [AgentCore quotas](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html)
+- [AgentCore pricing](https://aws.amazon.com/bedrock/agentcore/pricing/)
+- [Amazon Bedrock model access](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html)
+- [GLM 4.7 Flash model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-4-7-flash.html)
+- [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/)
