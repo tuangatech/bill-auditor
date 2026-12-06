@@ -27,7 +27,7 @@ The checks above run offline and need no AWS account.
 
 ## Set up the AWS environment
 
-Today the stack is the base layer (one S3 data bucket that is encrypted, private and expires data after 7 days, an SNS topic for email and a monthly cost budget with alerts at $10, $25 and $50) plus a "hello" agent on AgentCore Runtime. Use a personal account with synthetic data only.
+Today the stack is the base layer (one S3 data bucket that is encrypted, private and expires data after 7 days, an SNS topic for email and a monthly cost budget with alerts at $10, $25 and $50) plus a "hello" agent on AgentCore Runtime that calls a "hello" Lambda tool through an AgentCore Gateway. Use a personal account with synthetic data only.
 
 ### 1. Prerequisites
 
@@ -48,7 +48,7 @@ Set `owner`, `delete_after` and `alert_email` in that file. The region defaults 
 ./scripts/deploy.sh
 ```
 
-It packages the agent into `build/agent.zip`, runs `terraform init` and `plan`, shows what will change and applies only if you type `yes`. A first deploy adds 14 resources and takes about 5 minutes, mostly creating the runtime.
+It packages the agent into `build/agent.zip`, runs `terraform init` and `plan`, shows what will change and applies only if you type `yes`. A first deploy adds 22 resources and takes about 5 minutes, mostly creating the runtime.
 
 Then click the confirmation link that AWS emails to `alert_email`. No alert arrives until you do, and each new deploy after a teardown sends a new link.
 
@@ -58,7 +58,7 @@ Then click the confirmation link that AWS emails to `alert_email`. No alert arri
 ./scripts/teardown.sh
 ```
 
-It runs `terraform destroy` (type `yes` to confirm), deletes the agent's log group (AgentCore creates it, so Terraform does not), then prints three leftover checks: runtime log groups, resources tagged `Project=bill-auditor` and IAM roles named `bill-auditor-dev-*`. All three should be empty. It deletes the bucket with everything in it, and the budget alerts go away too.
+It runs `terraform destroy` (type `yes` to confirm), deletes the agent's log group (the deploy creates it outside Terraform's state, so destroy leaves it), then prints three leftover checks: runtime log groups, resources tagged `Project=bill-auditor` and IAM roles named `bill-auditor-dev-*`. All three should be empty. It deletes the bucket with everything in it, and the budget alerts go away too.
 
 ### Things to know
 

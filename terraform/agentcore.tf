@@ -1,5 +1,6 @@
 # AgentCore Runtime with direct code deployment (SDD 9.2, 10.2).
-# Day 2 spike: a hello agent, so the role may only write its own logs.
+# Day 2 spike: a hello agent. The role may call the Gateway and the LLM model, and
+# write its own logs.
 
 locals {
   runtime_name = "${replace(local.prefix, "-", "_")}_agent" # hyphens are not allowed
@@ -50,6 +51,18 @@ data "aws_iam_policy_document" "runtime_trust" {
 }
 
 data "aws_iam_policy_document" "runtime" {
+  statement {
+    sid       = "InvokeToolsGateway"
+    actions   = ["bedrock-agentcore:InvokeGateway"]
+    resources = [aws_bedrockagentcore_gateway.tools.gateway_arn]
+  }
+
+  statement {
+    sid       = "InvokeModel"
+    actions   = ["bedrock:InvokeModel"] # the agent does not stream
+    resources = ["arn:aws:bedrock:${var.region}::foundation-model/${var.model_id}"]
+  }
+
   statement {
     sid       = "OwnLogGroup"
     actions   = ["logs:CreateLogGroup", "logs:DescribeLogStreams"]
@@ -104,11 +117,18 @@ resource "aws_bedrockagentcore_agent_runtime" "agent" {
     network_mode = "PUBLIC"
   }
 
+  environment_variables = {
+    GATEWAY_URL    = aws_bedrockagentcore_gateway.tools.gateway_url
+    GATEWAY_REGION = var.region
+    MODEL_ID       = var.model_id
+  }
+
   depends_on = [aws_iam_role_policy.runtime]
 }
 
-# AgentCore creates the runtime's log group itself, with no expiry and no tags, so
-# Terraform cannot create it. Set 7 days with the AWS CLI after the runtime is made.
+# The runtime's log group is made on its first call with no expiry and no tags, and its
+# name is only known once the runtime exists, so a resource cannot own it. Make it and
+# set 7 days with the AWS CLI after the runtime is made.
 # scripts/teardown.sh deletes the group once the runtime is gone.
 resource "terraform_data" "runtime_logs" {
   input = {
@@ -118,6 +138,14 @@ resource "terraform_data" "runtime_logs" {
   triggers_replace = aws_bedrockagentcore_agent_runtime.agent.agent_runtime_id
 
   provisioner "local-exec" {
-    command = "aws logs put-retention-policy --region ${self.input.region} --log-group-name ${self.input.name} --retention-in-days 7"
+    # AgentCore makes the group on the first call, not when the runtime is created
+    # (a fresh deploy failed here for that reason), so make it first if it is missing.
+    # AgentCore then writes into the same group (tested: retention stayed 7 days).
+    interpreter = ["bash", "-c"]
+    environment = { MSYS_NO_PATHCONV = "1" } # Git Bash must not rewrite the leading "/"
+    command     = <<-EOT
+      aws logs create-log-group --region ${self.input.region} --log-group-name ${self.input.name} 2>/dev/null || true
+      aws logs put-retention-policy --region ${self.input.region} --log-group-name ${self.input.name} --retention-in-days 7
+    EOT
   }
 }

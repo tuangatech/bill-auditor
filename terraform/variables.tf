@@ -58,3 +58,9 @@ variable "data_retention_days" {
   type        = number
   default     = 7
 }
+
+variable "model_id" {
+  description = "Bedrock model ID of the LLM model (SDD 5.5). In-region only."
+  type        = string
+  default     = "zai.glm-4.7-flash"
+}

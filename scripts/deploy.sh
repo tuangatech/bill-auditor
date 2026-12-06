@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Plan, show the plan, apply only after you type "yes".
-# Packages the agent first (SDD 9.5); Lambda packaging is added with that code.
+# Packages the agent first (SDD 9.5); Terraform zips the tools Lambda itself.
 set -euo pipefail
 cd "$(dirname "$0")/../terraform"
 

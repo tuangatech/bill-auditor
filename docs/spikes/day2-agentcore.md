@@ -25,7 +25,7 @@ The LLM model was chosen on 2026-12-03 (design 5.5). Model names appear below be
 | Zip upload or arm64 container? | **Zip.** The runtime reached `READY` and answered, reporting Python 3.12.15 on `aarch64`. No Docker or ECR needed. Creating it took about 4 minutes; later calls in the same session took 0.1 s, the first 2.1 s | tested |
 | Does the runtime role need to read the code zip from S3? | No: it has no S3 permission and the deploy worked. Logging permissions on its own log group were enough to run and write logs | tested |
 | Terraform for the runtime | `aws_bedrockagentcore_agent_runtime` with `code_configuration` (provider 6.74.0). No endpoint resource needed for the `DEFAULT` endpoint, and no authorizer block gives IAM auth | tested |
-| Who creates the runtime's log group? | AgentCore does, with no expiry, so a Terraform log group resource fails with "already exists". It appeared 1 s after the runtime was created, long before `READY`. `terraform_data` sets 7 days with the AWS CLI; `scripts/teardown.sh` deletes the group | tested |
+| Who creates the runtime's log group, and when? (corrected 2026-12-05) | AgentCore does, with no expiry, **on the runtime's first call, not when the runtime is created**. An earlier run saw it 1 s after creation, so the first version of the retention step failed on a fresh deploy: the runtime was `READY` for minutes with no group, and the first call created it within 5 s. Fix: the step now creates the group if it is missing and then sets 7 days. Tested: with the group created first, the runtime wrote 2 log streams into it and the retention stayed 7 days. `scripts/teardown.sh` deletes the group | tested |
 | Does teardown and a fresh deploy work with the runtime? (2026-12-05) | Yes: 14 resources destroyed with no log group, tagged resource or role left, then 14 created and a second plan showed no changes. Deleting the runtime took about 3 minutes, creating it about 4. On the new runtime a signed call gave 200, an unsigned call 403, and log retention was 7 days | tested |
 | Does the tag search find IAM roles? | No: the deployed, tagged runtime role was not listed by `resourcegroupstaggingapi get-resources`, so teardown also looks for roles by name | tested |
 | Signed and unsigned call to the runtime | Signed: HTTP 200. Unsigned: HTTP 403, `Missing Authentication Token` | tested |
@@ -37,11 +37,25 @@ The LLM model was chosen on 2026-12-03 (design 5.5). Model names appear below be
 | Runtime and Gateway prices | Match spec section 7: $0.1276 per vCPU-hour and $0.0169 per GB-hour (arm), $0.005 per 1,000 Gateway calls | docs |
 | Evaluations prices | The pricing page showed figures that differ from spec section 7; check before using Evaluations | docs |
 | Bedrock price of Haiku 5.5 and 4.5 | Not verified. Anthropic list prices per million tokens: 5.5 $0.10 in and $0.50 out (prompts up to 100K), 4.5 $1 and $5 | docs |
+| Can the Strands MCP client call a Gateway with `AWS_IAM` auth? (2026-12-05) | **Yes**, with our own `httpx2.Auth` class over `botocore` SigV4 (`agent/gateway_client.py`), from the laptop and from the runtime. `mcp` 2.3.0 uses `httpx2`, not `httpx` | tested |
+| Why not `mcp-proxy-for-aws`? | It resolves to 80 packages against 50 without it (FastMCP among them), for signing alone. Its use was not tried | tested (resolution) |
+| Unsigned and unauthorized Gateway calls | Unsigned: HTTP 401, `Authentication error - Invalid credentials`. Signed with credentials lacking permission: HTTP 403, `Insufficient permissions` | tested |
+| Signed runtime call without permission | HTTP 403, `AccessDeniedException` | tested |
+| What does a client see? | One tool, `tools___hello` (`<target>___<tool>`). The Lambda gets the arguments as the event and that name in `context.client_context.custom["bedrockAgentCoreToolName"]` | tested |
+| Does a slow tool call fit? | Yes: 55 s through the Gateway, from the laptop and from the runtime | tested |
+| What happens when the tool raises? | The caller gets status `error` with only "An internal error occurred. Please retry later." Lambda logs the exception message and traceback | tested |
+| Strands agent with the LLM model and an MCP tool, in the runtime | Yes: called `tools___hello`, 531 tokens, about 7 s. Needs only `bedrock:InvokeModel` on the model (streaming off) | tested |
+| Terraform for the Gateway | `aws_bedrockagentcore_gateway` (`protocol_type` MCP, `authorizer_type` AWS_IAM) and `aws_bedrockagentcore_gateway_target` (`gateway_iam_role`, `mcp.lambda`, inline tool schema). 8 new resources, second plan clean. No Lambda resource policy needed in the same account | tested |
+| Package size with Strands | 31.7 MB (limit 250 MB); updating the runtime took about 4 minutes, and the upload from the laptop about as long | tested |
+| Teardown and a fresh deploy with the Gateway and Lambda (2026-12-05) | Yes, twice: 22 resources destroyed with no log group, tagged resource or IAM role left, then 22 created; the second deploy ran after the retention fix and had no errors. Then the Gateway check passed, the runtime answered status, tool, failing-tool and agent calls (agent: 531 tokens, 5.7 s), an unsigned runtime call gave 403, both log groups had 7 days and a second plan showed no changes. Deleting the runtime took about 3.5 minutes, creating it about 4 | tested |
+| Does the tag search find the new resources? | Yes, with the stack up: runtime, its endpoint, Gateway, Lambda and its log group, bucket, topic and budget. Not IAM roles or the runtime's own log group, which teardown checks by name | tested |
+| Client read timeout (2026-12-05) | A 55 s tool call through the runtime took 117 s with boto3's defaults: the client gave up at 60 s and sent the request again, so the tool ran twice. Callers need a longer `read_timeout` and `max_attempts=1` | tested |
+| Fresh-context review of the spec and design (2026-12-05) | A subagent without this session's context said the design holds. Its points are in `docs/04.implementation-plan.md`; three corrections went into the spec and design | tested |
+| What is in the logs? | Runtime: completion lines and the `Invalid HTTP request received` warning, now seen once per call. Lambda: tool names and request reports. No model reply or tool result | tested |
 
 ## Still open
 
-- Can the orchestrator and the Strands MCP client send SigV4-signed requests to a Gateway with `AWS_IAM` auth?
-- Exact Terraform arguments for the gateway resources.
+- Evaluations prices (above), before Evaluations is used.
 
 ## Sources
 

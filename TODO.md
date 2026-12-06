@@ -4,10 +4,10 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 
 ## Where things stand
 
-- Docs: spec v0.7, SDD Draft 0.11 (section 16 lists every cut and why), dev workflow Draft 0.3. The scope trim is not reviewed by you yet (see "Decisions"). A consistency review on 2026-12-01 fixed the conflicts it found; the order of request checks is now in SDD 7.3.
+- Docs: spec v0.7, SDD Draft 0.12 (section 16 lists every cut and why), dev workflow Draft 0.3. The scope trim is not reviewed by you yet (see "Decisions"). A consistency review on 2026-12-01 fixed the conflicts it found; the order of request checks is now in SDD 7.3.
 - Data: trimmed synthetic set (cases A, B, I1, N1 to N3, 8 scenarios). Do not edit `data/` or the key unless asked (CLAUDE.md rule 2). The trim itself was a ground-truth change you asked for; the earlier set is in `..\claim-audit-backup-2026-11-30`.
-- Code: a hello agent (`agent/`) and its packaging script; no audit logic yet. `tests/` has data-integrity tests plus skipped placeholders for day 3 (extraction) and day 4 (rules).
-- Offline suite: `30 passed, 14 skipped`; `ruff` is clean.
+- Code: a hello agent (`agent/`), a hello tool Lambda (`tools/`) and their Terraform; no audit logic yet. `tests/` has data-integrity tests plus skipped placeholders for day 3 (extraction) and day 4 (rules).
+- Offline suite: `45 passed, 14 skipped`; `ruff` is clean.
 - Git repository on `main`, remote `github.com/tuangatech/bill-auditor` (public). Day 1 is merged: Terraform for the data bucket and budget alerts, deployed. Branch protection is on: the ruleset `protect-main` requires a pull request and the `python` and `terraform` checks, and blocks force pushes and deletion.
 - Tools found on this machine (2026-11-16): Python 3.12.10, AWS CLI 2.36, Terraform 1.16, Git 2.55, Docker 29.6.
 - AWS CLI has credentials and default region `us-east-1`. AgentCore answers there; the LLM model works (SDD 5.5; `docs/spikes/day2-agentcore.md`).
@@ -23,7 +23,7 @@ Rewritten 2026-11-30 after the scope trim. Read this first, then `CLAUDE.md` and
 
 - [ ] Open the folder in VS Code and start Claude Code.
 - [ ] `python -m pip install -r requirements-dev.txt`
-- [ ] `python -m pytest` shows 30 passed, 14 skipped. `python -m ruff check .` is clean.
+- [ ] `python -m pytest` shows 45 passed, 14 skipped. `python -m ruff check .` is clean.
 - [ ] `python --version` is 3.12.x, `terraform --version`, `aws --version`, `git --version` all still work.
 - [ ] `rtk gain` works (global RTK hook), otherwise ignore.
 
@@ -53,7 +53,7 @@ Follow the loop: branch, plan, tests first, small chunks, review, docs, PR.
 - [x] Flat Terraform in `terraform/` (SDD 9.4): `s3.tf` (data bucket, SSE-S3, lifecycle rules) and `budgets.tf` (Budgets, SNS). Local state. No Cognito (cut on 2026-12-02, SDD section 16).
 - [x] All resources tagged `Project`, `Owner`, `DeleteAfter`; names prefixed `bill-auditor-dev-`.
 - [x] `terraform fmt -check` and `terraform validate` pass; `terraform plan` reviewed before any apply.
-- [x] `/security-review` on IAM. Day 1 created no IAM roles (checked by hand); run on day 2 for the runtime role, no findings. Run it again for the Gateway and Lambda roles.
+- [x] `/security-review` on IAM. Day 1 created no IAM roles (checked by hand); run on day 2 for the runtime, Gateway and Lambda roles, no findings.
 - [x] Done when `deploy` and `destroy` both work. Both were run on day 1.
 
 ## 6. Day 2: AgentCore spike (the design depends on its answers)
@@ -64,10 +64,12 @@ Answer these (SDD open questions 1 to 6):
 
 - [x] Region that has AgentCore and the LLM model together? `us-east-1`.
 - [x] Direct code deployment (Python zip) works; no arm64 container needed.
-- [ ] Can the orchestrator and the Strands MCP client send SigV4-signed requests to a Gateway with `AWS_IAM` auth?
+- [x] Can the orchestrator and the Strands MCP client send SigV4-signed requests to a Gateway with `AWS_IAM` auth?
 - [x] An unsigned call to the deployed runtime returns 403 (T1).
-- [ ] Exact Terraform arguments, or which parts need `scripts/agentcore_extras.py`. Runtime done; Gateway to do.
-- [x] Gateway timeout vs the Lambda 60 s limit: 15 minutes by the AWS quotas page.
+- [x] Exact Terraform arguments: runtime and Gateway are plain Terraform; no `scripts/agentcore_extras.py` needed.
+- [x] Gateway timeout vs the Lambda 60 s limit: 15 minutes by the AWS quotas page; a 55 s call returned.
+- [x] The one fresh-context review of the spec and design is done. Its follow-ups, to decide before days 3 to 7, are in `docs/04.implementation-plan.md`.
+- [x] Teardown and a fresh deploy work with the Gateway and Lambda (22 resources).
 
 Fallbacks are in the SDD (section 15).
 
