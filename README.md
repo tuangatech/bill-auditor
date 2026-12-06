@@ -58,7 +58,7 @@ Then click the confirmation link that AWS emails to `alert_email`. No alert arri
 ./scripts/teardown.sh
 ```
 
-It runs `terraform destroy` (type `yes` to confirm), deletes the agent's log group (AgentCore creates it, so Terraform does not), then prints three leftover checks: runtime log groups, resources tagged `Project=bill-auditor` and IAM roles named `bill-auditor-dev-*`. All three should be empty. It deletes the bucket with everything in it, and the budget alerts go away too.
+It runs `terraform destroy` (type `yes` to confirm), deletes the agent's log group (the deploy creates it outside Terraform's state, so destroy leaves it), then prints three leftover checks: runtime log groups, resources tagged `Project=bill-auditor` and IAM roles named `bill-auditor-dev-*`. All three should be empty. It deletes the bucket with everything in it, and the budget alerts go away too.
 
 ### Things to know
 

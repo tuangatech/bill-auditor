@@ -53,7 +53,7 @@ Follow the loop: branch, plan, tests first, small chunks, review, docs, PR.
 - [x] Flat Terraform in `terraform/` (SDD 9.4): `s3.tf` (data bucket, SSE-S3, lifecycle rules) and `budgets.tf` (Budgets, SNS). Local state. No Cognito (cut on 2026-12-02, SDD section 16).
 - [x] All resources tagged `Project`, `Owner`, `DeleteAfter`; names prefixed `bill-auditor-dev-`.
 - [x] `terraform fmt -check` and `terraform validate` pass; `terraform plan` reviewed before any apply.
-- [x] `/security-review` on IAM. Day 1 created no IAM roles (checked by hand); run on day 2 for the runtime role, no findings. Run it again for the Gateway and Lambda roles.
+- [x] `/security-review` on IAM. Day 1 created no IAM roles (checked by hand); run on day 2 for the runtime, Gateway and Lambda roles, no findings.
 - [x] Done when `deploy` and `destroy` both work. Both were run on day 1.
 
 ## 6. Day 2: AgentCore spike (the design depends on its answers)
@@ -67,7 +67,9 @@ Answer these (SDD open questions 1 to 6):
 - [x] Can the orchestrator and the Strands MCP client send SigV4-signed requests to a Gateway with `AWS_IAM` auth?
 - [x] An unsigned call to the deployed runtime returns 403 (T1).
 - [x] Exact Terraform arguments: runtime and Gateway are plain Terraform; no `scripts/agentcore_extras.py` needed.
-- [x] Gateway timeout vs the Lambda 60 s limit: 15 minutes by the AWS quotas page.
+- [x] Gateway timeout vs the Lambda 60 s limit: 15 minutes by the AWS quotas page; a 55 s call returned.
+- [x] The one fresh-context review of the spec and design is done. Its follow-ups, to decide before days 3 to 7, are in `docs/04.implementation-plan.md`.
+- [x] Teardown and a fresh deploy work with the Gateway and Lambda (22 resources).
 
 Fallbacks are in the SDD (section 15).
 

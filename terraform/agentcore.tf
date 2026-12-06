@@ -126,8 +126,9 @@ resource "aws_bedrockagentcore_agent_runtime" "agent" {
   depends_on = [aws_iam_role_policy.runtime]
 }
 
-# AgentCore creates the runtime's log group itself, with no expiry and no tags, so
-# Terraform cannot create it. Set 7 days with the AWS CLI after the runtime is made.
+# The runtime's log group is made on its first call with no expiry and no tags, and its
+# name is only known once the runtime exists, so a resource cannot own it. Make it and
+# set 7 days with the AWS CLI after the runtime is made.
 # scripts/teardown.sh deletes the group once the runtime is gone.
 resource "terraform_data" "runtime_logs" {
   input = {
@@ -137,6 +138,14 @@ resource "terraform_data" "runtime_logs" {
   triggers_replace = aws_bedrockagentcore_agent_runtime.agent.agent_runtime_id
 
   provisioner "local-exec" {
-    command = "aws logs put-retention-policy --region ${self.input.region} --log-group-name ${self.input.name} --retention-in-days 7"
+    # AgentCore makes the group on the first call, not when the runtime is created
+    # (a fresh deploy failed here for that reason), so make it first if it is missing.
+    # AgentCore then writes into the same group (tested: retention stayed 7 days).
+    interpreter = ["bash", "-c"]
+    environment = { MSYS_NO_PATHCONV = "1" } # Git Bash must not rewrite the leading "/"
+    command     = <<-EOT
+      aws logs create-log-group --region ${self.input.region} --log-group-name ${self.input.name} 2>/dev/null || true
+      aws logs put-retention-policy --region ${self.input.region} --log-group-name ${self.input.name} --retention-in-days 7
+    EOT
   }
 }
